@@ -2,8 +2,10 @@ import numpy as np
 LABEL_AND_META = {"material_id", "formula", "halide", "e_above_hull", "band_gap",
                   "formation_energy", "is_stable", "crystal_system", "A", "B", "Xs"}
 
-def feature_columns(pool):
+def feature_columns(pool, cfg=None):
     """Numeric input columns only. Labels are never features."""
+    if cfg and cfg.get("features"):
+        return list(cfg["features"])
     return [c for c in pool.columns if c not in LABEL_AND_META]
 
 def budget_for(n, cfg):

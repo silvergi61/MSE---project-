@@ -6,7 +6,7 @@ from src.utils import feature_columns, budget_for, problem
 def main():
     cfg = yaml.safe_load(open("config.yaml"))
     pool = pd.read_csv(cfg["data"]["pool_csv"])
-    X = pool[feature_columns(pool)].to_numpy(float)
+    X = pool[feature_columns(pool, cfg)].to_numpy(float)
     y, C, bounds, names, feas, thr = problem(pool, cfg)
     B = budget_for(len(pool), cfg)
     meths, seeds = cfg["campaign"]["methods"], cfg["campaign"]["seeds"]
