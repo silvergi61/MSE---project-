@@ -1,0 +1,25 @@
+# All decisions live here. Change a value -> record why in DECISIONS.md
+data:
+  raw_csv: data/raw/mp_halide_abx3.csv
+  pool_csv: data/processed/pool.csv
+  halides: [Cl, Br, I]
+
+objective:
+  # minimize energy above hull (eV/atom); internally we maximize y = -E_hull
+  success_ehull: 0.0          # "hit" = feasible AND E_hull <= this value
+
+constraint:
+  gap_min: 1.8                # eV, visible-emission window (PBE gap!)
+  gap_max: 3.1
+
+campaign:
+  n_start: 10                 # Sobol starting points (counted in budget)
+  max_budget: 150             # course rule
+  pool_fraction_if_small: 0.10  # pool < 1500 -> 10% of pool
+  seeds: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+  methods: [random, greedy, ei, ucb]
+  ucb_beta: 2.0
+
+output:
+  curves_csv: results/curves.csv
+  summary_csv: results/summary.csv
