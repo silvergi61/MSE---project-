@@ -2,8 +2,6 @@
 data/raw/
 __pycache__/
 .env
-__pycache__/
 *.pyc
 .ipynb_checkpoints/
-data/raw/
 .DS_Store

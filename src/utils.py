@@ -1,6 +1,22 @@
+import numpy as np
 LABEL_AND_META = {"material_id", "formula", "halide", "e_above_hull", "band_gap",
                   "formation_energy", "is_stable", "crystal_system", "A", "B", "Xs"}
 
 def feature_columns(pool):
     """Numeric input columns only. Labels are never features."""
     return [c for c in pool.columns if c not in LABEL_AND_META]
+
+def budget_for(n, cfg):
+    c = cfg["campaign"]
+    return min(c["max_budget"], int(c["pool_fraction_if_small"] * n)) if n < 1500 else c["max_budget"]
+
+def problem(pool, cfg):
+    """y (maximize), constraint matrix C, bounds, names, feasible mask, hit threshold."""
+    y = -pool[cfg["objective"]["column"]].to_numpy(float)
+    names = list(cfg["constraints"])
+    C = pool[names].to_numpy(float)
+    bounds = [(cfg["constraints"][k]["min"], cfg["constraints"][k]["max"]) for k in names]
+    feas = np.all([(C[:, j] >= lo) & (C[:, j] <= hi) for j, (lo, hi) in enumerate(bounds)], axis=0)
+    k = min(cfg["objective"]["success_top_k"], int(feas.sum()))
+    thr = np.sort(y[feas])[::-1][k - 1]              # k-th best feasible y
+    return y, C, bounds, names, feas, thr

@@ -1,21 +1,31 @@
-"""Step 3: look at the data BEFORE any BO.  Run: python -m src.smoke_test"""
-import yaml, os, pandas as pd, matplotlib.pyplot as plt
+"""Look at the data BEFORE any BO.  Run: python -m src.smoke_test"""
+import os, yaml, numpy as np, pandas as pd, matplotlib.pyplot as plt
+from src.utils import problem, budget_for
 
 cfg = yaml.safe_load(open("config.yaml"))
 pool = pd.read_csv(cfg["data"]["pool_csv"])
-lo, hi = cfg["constraint"]["gap_min"], cfg["constraint"]["gap_max"]
-feas = pool.band_gap.between(lo, hi)
-hit = feas & (pool.e_above_hull <= cfg["objective"]["success_ehull"])
-print(f"pool size            : {len(pool)}")
-print(f"by halide            : {pool.halide.value_counts().to_dict()}")
-print(f"feasible (gap window): {feas.sum()} ({feas.mean():.1%})")
-print(f"hits (feasible & E_hull<=thr): {hit.sum()} ({hit.mean():.2%})")
+y, C, bounds, names, feas, thr = problem(pool, cfg)
+hit = feas & (y >= thr)
+B = budget_for(len(pool), cfg)
+print(f"pool size  : {len(pool)}   by halide: {pool.halide.value_counts().to_dict()}")
+for j, nm in enumerate(names):
+    ok = (C[:, j] >= bounds[j][0]) & (C[:, j] <= bounds[j][1])
+    print(f"  {nm:13s} in {bounds[j]}: {ok.sum()}")
+print(f"feasible (all constraints): {feas.sum()} ({feas.mean():.1%})")
+print(f"hits (top-{cfg['objective']['success_top_k']} feasible): {hit.sum()}  "
+      f"-> formation energy <= {-thr:.3f} eV/atom")
+print("hit formulas:", pool.formula[hit].tolist())
+print(f"budget: {B} queries ({cfg['campaign']['n_start']} starts)  "
+      f"random P(at least one hit) ~ {1 - np.prod([(len(pool)-hit.sum()-i)/(len(pool)-i) for i in range(B)]):.2f}")
 os.makedirs("figures", exist_ok=True)
-fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
-ax[0].hist(pool.e_above_hull, bins=50); ax[0].set_xlabel("E above hull (eV/atom)"); ax[0].set_ylabel("count")
-ax[1].hist(pool.band_gap, bins=50); ax[1].axvspan(lo, hi, alpha=.2, color="g"); ax[1].set_xlabel("PBE band gap (eV)")
-for X, g in pool.groupby("halide"):
-    ax[2].scatter(g.band_gap, g.e_above_hull, s=8, label=X)
-ax[2].axvspan(lo, hi, alpha=.15, color="g"); ax[2].set_xlabel("band gap (eV)"); ax[2].set_ylabel("E above hull"); ax[2].legend()
-plt.tight_layout(); plt.savefig("figures/smoke_test.png", dpi=150)
-print("saved figures/smoke_test.png")
+fe = pool[cfg["objective"]["column"]]
+fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+ax[0].scatter(pool.band_gap[~feas], fe[~feas], s=8, c="lightgray", label="infeasible")
+ax[0].scatter(pool.band_gap[feas], fe[feas], s=12, c="tab:blue", label="feasible")
+ax[0].scatter(pool.band_gap[hit], fe[hit], s=60, marker="*", c="tab:red", label="hit")
+ax[0].axvspan(*bounds[names.index("band_gap")], alpha=.12, color="g")
+ax[0].set_xlabel("PBE band gap (eV)"); ax[0].set_ylabel("formation energy (eV/atom)"); ax[0].legend()
+ax[1].hist(fe[feas], bins=25); ax[1].axvline(-thr, color="r", ls="--", label="hit threshold")
+ax[1].set_xlabel("formation energy of feasible candidates (eV/atom)"); ax[1].set_ylabel("count"); ax[1].legend()
+plt.tight_layout(); plt.savefig("figures/smoke_test2.png", dpi=150)
+print("saved figures/smoke_test2.png")
