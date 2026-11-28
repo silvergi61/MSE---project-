@@ -15,7 +15,7 @@ def make(name, out_dir, features=None, gap=None):
     if features:
         c["features"] = features
     if gap:
-        c["constraints"]["band_gap"] = gap
+        c["constraints"]["band_gap"] = {"min": gap[0], "max": gap[1]}
     if out_key:
         c[out_key] = out_dir
     yaml.safe_dump(c, open(f"configs/{name}.yaml", "w"), sort_keys=False)

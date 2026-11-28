@@ -10,8 +10,8 @@ objective:
   success_top_k: 3
 constraints:
   band_gap:
-  - -1.0
-  - 100.0
+    min: -1.0
+    max: 100.0
   e_above_hull:
     min: -1.0
     max: 0.05
