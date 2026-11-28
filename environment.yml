@@ -2,15 +2,16 @@ name: mi
 channels: [conda-forge]
 dependencies:
   - python=3.11
-  - numpy
-  - pandas
-  - scipy
-  - scikit-learn
-  - matplotlib
-  - pyyaml
-  - python-dotenv
-  - pytest
+  - numpy=2.4.6
+  - scipy=1.17.1
+  - scikit-learn=1.9.1
+  - matplotlib=3.11.2
+  - pytest=9.2.0
   - pip
   - pip:
+      - pandas==2.3.3
+      - pyyaml==6.0.4
+      # data fetching only (not needed for run_all.sh)
+      - python-dotenv
       - mp-api
       - pymatgen
