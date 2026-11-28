@@ -1,3 +1,4 @@
+import sys
 """Can the GP learn feasibility at all? Learning curve vs number of training points.
 Run: python -m src.diagnose   (diagnostic only: uses all labels, NOT part of the BO loop)"""
 import yaml, numpy as np, pandas as pd, matplotlib.pyplot as plt, warnings
@@ -8,7 +9,7 @@ from src.bo import make_gp, prob_in
 from src.utils import feature_columns, problem
 warnings.filterwarnings("ignore")
 
-cfg = yaml.safe_load(open("config.yaml"))
+cfg = yaml.safe_load(open(sys.argv[sys.argv.index("--config") + 1] if "--config" in sys.argv else "config.yaml"))
 pool = pd.read_csv(cfg["data"]["pool_csv"])
 y, C, bounds, names, feas, thr = problem(pool, cfg)
 sets = {"all features": feature_columns(pool), "6 features": cfg.get("features") or []}

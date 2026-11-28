@@ -1,10 +1,11 @@
+import sys
 """Run all methods x seeds.  Run: python -m src.run_campaign"""
 import os, time, yaml, numpy as np, pandas as pd
 from src.bo import run_campaign, is_feasible
 from src.utils import feature_columns, budget_for, problem
 
 def main():
-    cfg = yaml.safe_load(open("config.yaml"))
+    cfg = yaml.safe_load(open(sys.argv[sys.argv.index("--config") + 1] if "--config" in sys.argv else "config.yaml"))
     pool = pd.read_csv(cfg["data"]["pool_csv"])
     X = pool[feature_columns(pool, cfg)].to_numpy(float)
     y, C, bounds, names, feas, thr = problem(pool, cfg)
