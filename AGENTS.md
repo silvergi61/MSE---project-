@@ -21,7 +21,7 @@ Retrospective (pool-based) constrained Bayesian optimization on Materials Projec
 4. **Execution & Configs**: Run everything with `bash run_all.sh`. Configs live in `configs/`. Run modules as `python -m src.<name>`.
 5. **v1.0 freeze**: Tagged v1.0 results are final: never edit `src/bo.py`, `src/run_campaign.py`, `configs/`, `data/`, or `results/headline.csv` unless I ask.
 6. **Workflow & Checks**: One step per request. Each step: print row counts + one sanity check. Run `python -m pytest -q tests` before every commit.
-7. **Git**: Work only on branch `agent-try`; never commit, push, or switch branches unless I ask.
+7. **Git**: Work only on the branch I name for the task (default: `agent-try`); never commit, push, merge, or switch branches unless I ask.
 8. **Secrets & Data integrity**: Data raw in `data/raw/`; `MP_API_KEY` only in `.env` (never print or commit it). Never generate synthetic data as a fallback. Ask before deleting files.
 
 ## Layout
