@@ -1,0 +1,79 @@
+data:
+  raw_csv: data/raw/mp_halide_abx3.csv
+  pool_csv: data/processed/pool.csv
+  halides:
+  - Cl
+  - Br
+  - I
+objective:
+  column: formation_energy
+  success_top_k: 3
+constraints:
+  band_gap:
+    min: -1.0
+    max: 100.0
+  e_above_hull:
+    min: -1.0
+    max: 0.05
+campaign:
+  n_start: 5
+  max_budget: 150
+  pool_fraction_if_small: 0.1
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 26
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 35
+  - 36
+  - 37
+  - 38
+  - 39
+  - 40
+  - 41
+  - 42
+  - 43
+  - 44
+  - 45
+  - 46
+  - 47
+  - 48
+  - 49
+  methods:
+  - random
+  - greedy_v2
+  ucb_beta: 2.0
+output:
+  curves_csv: results/control_no_gap_v2/curves.csv
+  summary_csv: results/control_no_gap_v2/summary.csv

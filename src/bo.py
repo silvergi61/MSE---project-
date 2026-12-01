@@ -4,6 +4,7 @@ import numpy as np
 from scipy.stats import norm, qmc
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import Matern, WhiteKernel, ConstantKernel
+from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 class Oracle:
@@ -77,6 +78,14 @@ def run_campaign(X, y, C, bounds, method, budget, n_start, seed, beta=2.0):
             score = expected_improvement(mu, sd, max(feas_y)) * pf if feas_y else pf.copy()
         elif method == "ucb":                        # log-penalty works for negative y
             score = mu + beta * sd + np.log(np.maximum(pf, 1e-12))
+        elif method == "greedy_v2":                  # log-penalty, no pf > 0.5 gate or fallback
+            score = mu + np.log(np.maximum(pf, 1e-12))
+        elif method == "ei_v2":
+            y_feas = np.array([is_feasible(h[2], bounds) for h in hist])
+            pf_v2 = (LogisticRegression(C=0.1, max_iter=1000, random_state=seed)
+                     .fit(Xq, y_feas).predict_proba(Xall)[:, 1]
+                     if len(np.unique(y_feas)) == 2 else pf)
+            score = expected_improvement(mu, sd, max(feas_y)) * pf_v2 if feas_y else pf_v2.copy()
         else:
             raise ValueError(method)
         score = np.nan_to_num(np.asarray(score, float), nan=-np.inf)
