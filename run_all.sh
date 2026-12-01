@@ -13,4 +13,5 @@ run control control_no_gap
 
 python -m src.diagnose --config configs/stage1.yaml
 python -m src.plot_success
+python -m src.plot_best_so_far
 python -m pytest -q tests
