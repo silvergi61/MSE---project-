@@ -22,3 +22,17 @@ def problem(pool, cfg):
     k = min(cfg["objective"]["success_top_k"], int(feas.sum()))
     thr = np.sort(y[feas])[::-1][k - 1]              # k-th best feasible y
     return y, C, bounds, names, feas, thr
+
+
+def build_features(pool, cfg=None):
+    """Build numeric feature matrix X. Optionally append crystal_system one-hot + B valence."""
+    X = pool[feature_columns(pool, cfg)].to_numpy(float)
+    if cfg and cfg.get("extra_features") == "crys_val":
+        import pandas as pd
+        crys_cols = sorted(pool["crystal_system"].dropna().unique())
+        crys_oh = pd.get_dummies(pool["crystal_system"], dtype=float).reindex(columns=crys_cols, fill_value=0.0).to_numpy(float)
+        b_grp = pool["B_group"].to_numpy(float)
+        b_val = np.where(b_grp >= 13, b_grp - 10, b_grp).reshape(-1, 1)
+        is_p = ((b_grp >= 13) & (b_grp <= 16)).astype(float).reshape(-1, 1)
+        X = np.hstack([X, crys_oh, b_val, is_p])
+    return X

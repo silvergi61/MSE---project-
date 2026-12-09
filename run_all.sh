@@ -24,4 +24,6 @@ python -m src.run_campaign --config configs/control_v3_holdout.yaml
 python -m src.diagnose --config configs/stage1.yaml
 python -m src.plot_success
 python -m src.plot_best_so_far
+python -m src.run_campaign --config configs/stage1_v5_rf_crys.yaml
+python -m src.run_campaign --config configs/stage1_v5_rf_crys_holdout.yaml
 python -m pytest -q tests

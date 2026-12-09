@@ -2,12 +2,12 @@ import sys
 """Run all methods x seeds.  Run: python -m src.run_campaign"""
 import os, time, yaml, numpy as np, pandas as pd
 from src.bo import run_campaign, is_feasible
-from src.utils import feature_columns, budget_for, problem
+from src.utils import feature_columns, build_features, budget_for, problem
 
 def main():
     cfg = yaml.safe_load(open(sys.argv[sys.argv.index("--config") + 1] if "--config" in sys.argv else "config.yaml"))
     pool = pd.read_csv(cfg["data"]["pool_csv"])
-    X = pool[feature_columns(pool, cfg)].to_numpy(float)
+    X = build_features(pool, cfg)
     y, C, bounds, names, feas, thr = problem(pool, cfg)
     B = budget_for(len(pool), cfg)
     meths, seeds = cfg["campaign"]["methods"], cfg["campaign"]["seeds"]
@@ -28,7 +28,8 @@ def main():
                                  hit=bool(best >= thr), n_infeasible=n_inf))
             print(f"{m:7s} seed {s:2d}  best FE={-best:.3f}  infeasible={n_inf}  ({time.time()-t:.1f}s)")
     df = pd.DataFrame(rows)
-    os.makedirs("results", exist_ok=True)
+    os.makedirs(os.path.dirname(cfg["output"]["curves_csv"]) or "results", exist_ok=True)
+    os.makedirs(os.path.dirname(cfg["output"]["summary_csv"]) or "results", exist_ok=True)
     df.to_csv(cfg["output"]["curves_csv"], index=False)
     first = (df[df.hit].groupby(["method", "seed"]).n_query.min()
              .reindex(pd.MultiIndex.from_product([meths, seeds], names=["method", "seed"]))

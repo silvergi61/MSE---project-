@@ -17,7 +17,7 @@ def test_oracle_hides_labels():
 
 def test_budget_and_no_repeats():
     X, y, C = toy()
-    for m in ["random", "greedy", "ei", "ucb"]:
+    for m in ["random", "greedy", "ei", "ucb", "ei_rf"]:
         idx = [h[0] for h in run_campaign(X, y, C, B2, m, 25, 5, 0)]
         assert len(idx) == 25 and len(set(idx)) == 25
 

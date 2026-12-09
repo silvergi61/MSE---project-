@@ -5,6 +5,7 @@ from scipy.stats import norm, qmc
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import Matern, WhiteKernel, ConstantKernel
 from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
 
 class Oracle:
@@ -86,6 +87,12 @@ def run_campaign(X, y, C, bounds, method, budget, n_start, seed, beta=2.0):
                      .fit(Xq, y_feas).predict_proba(Xall)[:, 1]
                      if len(np.unique(y_feas)) == 2 else pf)
             score = expected_improvement(mu, sd, max(feas_y)) * pf_v2 if feas_y else pf_v2.copy()
+        elif method == "ei_rf":
+            y_feas = np.array([is_feasible(h[2], bounds) for h in hist])
+            pf_rf = (RandomForestClassifier(n_estimators=30, max_depth=4, random_state=seed)
+                     .fit(Xq, y_feas).predict_proba(Xall)[:, 1]
+                     if len(np.unique(y_feas)) == 2 else pf)
+            score = expected_improvement(mu, sd, max(feas_y)) * pf_rf if feas_y else pf_rf.copy()
         else:
             raise ValueError(method)
         score = np.nan_to_num(np.asarray(score, float), nan=-np.inf)
