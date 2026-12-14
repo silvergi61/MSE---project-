@@ -26,4 +26,5 @@ python -m src.plot_success
 python -m src.plot_best_so_far
 python -m src.run_campaign --config configs/stage1_v5_rf_crys.yaml
 python -m src.run_campaign --config configs/stage1_v5_rf_crys_holdout.yaml
+python run_supplement.py
 python -m pytest -q tests
